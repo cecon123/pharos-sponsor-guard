@@ -1,0 +1,598 @@
+{
+  "mode": "broadcast",
+  "generatedAt": "2026-12-09T15:28:10.598Z",
+  "network": {
+    "name": "Pharos Atlantic Testnet v0.19.0",
+    "chainId": "688689",
+    "rpcUrl": "https://atlantic.dplabs-internal.com",
+    "explorerUrl": "https://atlantic.pharosscan.xyz"
+  },
+  "contracts": {
+    "challengeSponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "referenceApp": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+    "sponsorRegistry": "0x6971878d08a820dcd2ac83a879752788ade4f6c5"
+  },
+  "initialSnapshot": {
+    "blockNumber": "34260308",
+    "vault": {
+      "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "lockedBalanceWei": "409999863002000000000",
+      "maxGasPriceWei": "20000000000",
+      "withdrawPendingWei": "0",
+      "withdrawReadyBlock": "0",
+      "registryPaused": false
+    },
+    "accounts": {
+      "A": {
+        "address": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+        "balanceWei": "19979000000000000",
+        "nonce": 1,
+        "remainingBudgetWei": "20000000000000000"
+      },
+      "B": {
+        "address": "0x436D32E67d9C83EE46cb08b14e85d0802D4Fc933",
+        "balanceWei": "19979000000000000",
+        "nonce": 1,
+        "remainingBudgetWei": "10000000000000000"
+      },
+      "C": {
+        "address": "0x149B3f4b5F15DD1423E262b3AF2eE12bD677e788",
+        "balanceWei": "19979000000000000",
+        "nonce": 1,
+        "remainingBudgetWei": "0"
+      }
+    }
+  },
+  "finalSnapshot": {
+    "blockNumber": "34260344",
+    "vault": {
+      "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "lockedBalanceWei": "409999794503000000000",
+      "maxGasPriceWei": "20000000000",
+      "withdrawPendingWei": "0",
+      "withdrawReadyBlock": "0",
+      "registryPaused": false
+    },
+    "accounts": {
+      "A": {
+        "address": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+        "balanceWei": "19951017000000000",
+        "nonce": 3,
+        "remainingBudgetWei": "18800000000000000"
+      },
+      "B": {
+        "address": "0x436D32E67d9C83EE46cb08b14e85d0802D4Fc933",
+        "balanceWei": "19979000000000000",
+        "nonce": 2,
+        "remainingBudgetWei": "9506170000000000"
+      },
+      "C": {
+        "address": "0x149B3f4b5F15DD1423E262b3AF2eE12bD677e788",
+        "balanceWei": "19950032000000000",
+        "nonce": 2,
+        "remainingBudgetWei": "0"
+      }
+    }
+  },
+  "preflightDecisions": [
+    {
+      "caseId": "B1a-C-Spoof-Identity",
+      "description": "Account C calls run(1) with Account A encoded in payerData",
+      "report": {
+        "verdict": "BLOCK_POLICY_REJECT",
+        "safeToBroadcast": false,
+        "sender": "0x149B3f4b5F15DD1423E262b3AF2eE12bD677e788",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerKind": "CONTRACT",
+        "intrinsicGas": "21560",
+        "estimatedSponsoredGas": null,
+        "recommendedGasLimit": null,
+        "baseFeePerGas": "1000000000",
+        "vault": {
+          "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+          "lockedBalanceWei": "409999863002000000000",
+          "maxGasPriceWei": "20000000000",
+          "withdrawPendingWei": "0",
+          "withdrawReadyBlock": "0",
+          "registryPaused": false
+        },
+        "willPayApproved": false,
+        "policyDecision": {
+          "decisionCode": 9,
+          "decisionLabel": "InsufficientBudget",
+          "reserveWei": "1200000000000000",
+          "remainingWei": "0"
+        },
+        "bodyReverts": false,
+        "checks": [
+          {
+            "name": "static_payload",
+            "status": "PASS",
+            "detail": "All 14-field bounds, non-zero payer, and fee ordering constraints are valid."
+          },
+          {
+            "name": "intrinsic_gas",
+            "status": "PASS",
+            "detail": "gasLimit (120000) covers intrinsicGas (21560)."
+          },
+          {
+            "name": "base_fee",
+            "status": "PASS",
+            "detail": "maxFeePerGas (10000000000) >= baseFeePerGas (1000000000)."
+          },
+          {
+            "name": "sender_activation",
+            "status": "PASS",
+            "detail": "Sender activated (nonce=1, balance=19979000000000000 wei)."
+          },
+          {
+            "name": "sender_nonce",
+            "status": "PASS",
+            "detail": "tx.nonce (1) matches on-chain nonce."
+          },
+          {
+            "name": "sender_value_balance",
+            "status": "PASS",
+            "detail": "Sender ordinary balance (19979000000000000 wei) covers tx.value (0 wei)."
+          },
+          {
+            "name": "sponsor_vault",
+            "status": "PASS",
+            "detail": "SponsorRegistry vault active: locked=409999863002000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+          },
+          {
+            "name": "will_pay_simulation",
+            "status": "FAIL",
+            "detail": "willPay declined (InsufficientBudget; reserveWei=1200000000000000, remainingWei=0). On Atlantic v0.19.0, broadcasting anyway lands status=0x0 and charges the SENDER gas."
+          },
+          {
+            "name": "body_simulation",
+            "status": "PASS",
+            "detail": "Target call succeeded in preflight simulation (no application-level revert)."
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "B1b-A-Wrong-Selector",
+      "description": "Account A calls disallowed selector ReferenceApp.ping()",
+      "report": {
+        "verdict": "BLOCK_POLICY_REJECT",
+        "safeToBroadcast": false,
+        "sender": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerKind": "CONTRACT",
+        "intrinsicGas": "21064",
+        "estimatedSponsoredGas": null,
+        "recommendedGasLimit": null,
+        "baseFeePerGas": "1000000000",
+        "vault": {
+          "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+          "lockedBalanceWei": "409999863002000000000",
+          "maxGasPriceWei": "20000000000",
+          "withdrawPendingWei": "0",
+          "withdrawReadyBlock": "0",
+          "registryPaused": false
+        },
+        "willPayApproved": false,
+        "policyDecision": {
+          "decisionCode": 7,
+          "decisionLabel": "WrongSelector",
+          "reserveWei": "0",
+          "remainingWei": "20000000000000000"
+        },
+        "bodyReverts": false,
+        "checks": [
+          {
+            "name": "static_payload",
+            "status": "PASS",
+            "detail": "All 14-field bounds, non-zero payer, and fee ordering constraints are valid."
+          },
+          {
+            "name": "intrinsic_gas",
+            "status": "PASS",
+            "detail": "gasLimit (120000) covers intrinsicGas (21064)."
+          },
+          {
+            "name": "base_fee",
+            "status": "PASS",
+            "detail": "maxFeePerGas (10000000000) >= baseFeePerGas (1000000000)."
+          },
+          {
+            "name": "sender_activation",
+            "status": "PASS",
+            "detail": "Sender activated (nonce=1, balance=19979000000000000 wei)."
+          },
+          {
+            "name": "sender_nonce",
+            "status": "PASS",
+            "detail": "tx.nonce (1) matches on-chain nonce."
+          },
+          {
+            "name": "sender_value_balance",
+            "status": "PASS",
+            "detail": "Sender ordinary balance (19979000000000000 wei) covers tx.value (0 wei)."
+          },
+          {
+            "name": "sponsor_vault",
+            "status": "PASS",
+            "detail": "SponsorRegistry vault active: locked=409999863002000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+          },
+          {
+            "name": "will_pay_simulation",
+            "status": "FAIL",
+            "detail": "willPay declined (WrongSelector; reserveWei=0, remainingWei=20000000000000000). On Atlantic v0.19.0, broadcasting anyway lands status=0x0 and charges the SENDER gas."
+          },
+          {
+            "name": "body_simulation",
+            "status": "PASS",
+            "detail": "Target call succeeded in preflight simulation (no application-level revert)."
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "B1c-A-GasCap-Preflight",
+      "description": "Account A attempts gasLimit=400000 (> 300000 cap); blocked in preflight before broadcast",
+      "report": {
+        "verdict": "BLOCK_INVALID_TX",
+        "safeToBroadcast": false,
+        "sender": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerKind": "CONTRACT",
+        "intrinsicGas": "21204",
+        "estimatedSponsoredGas": null,
+        "recommendedGasLimit": null,
+        "baseFeePerGas": "1000000000",
+        "vault": {
+          "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+          "lockedBalanceWei": "409999863002000000000",
+          "maxGasPriceWei": "20000000000",
+          "withdrawPendingWei": "0",
+          "withdrawReadyBlock": "0",
+          "registryPaused": false
+        },
+        "willPayApproved": false,
+        "policyDecision": {
+          "decisionCode": 8,
+          "decisionLabel": "GasLimitTooHigh",
+          "reserveWei": "0",
+          "remainingWei": "20000000000000000"
+        },
+        "bodyReverts": false,
+        "checks": [
+          {
+            "name": "static_payload",
+            "status": "PASS",
+            "detail": "All 14-field bounds, non-zero payer, and fee ordering constraints are valid."
+          },
+          {
+            "name": "gas_cap",
+            "status": "FAIL",
+            "detail": "gasLimit (400000) exceeds configured maxGasCap (300000)."
+          },
+          {
+            "name": "base_fee",
+            "status": "PASS",
+            "detail": "maxFeePerGas (10000000000) >= baseFeePerGas (1000000000)."
+          },
+          {
+            "name": "sender_activation",
+            "status": "PASS",
+            "detail": "Sender activated (nonce=2, balance=19951017000000000 wei)."
+          },
+          {
+            "name": "sender_nonce",
+            "status": "PASS",
+            "detail": "tx.nonce (2) matches on-chain nonce."
+          },
+          {
+            "name": "sender_value_balance",
+            "status": "PASS",
+            "detail": "Sender ordinary balance (19951017000000000 wei) covers tx.value (0 wei)."
+          },
+          {
+            "name": "sponsor_vault",
+            "status": "PASS",
+            "detail": "SponsorRegistry vault active: locked=409999863002000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+          },
+          {
+            "name": "will_pay_simulation",
+            "status": "FAIL",
+            "detail": "willPay declined (GasLimitTooHigh; reserveWei=0, remainingWei=20000000000000000). On Atlantic v0.19.0, broadcasting anyway lands status=0x0 and charges the SENDER gas."
+          },
+          {
+            "name": "body_simulation",
+            "status": "PASS",
+            "detail": "Target call succeeded in preflight simulation (no application-level revert)."
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "B2-A-Target-Revert",
+      "description": "Account A calls ReferenceApp.run(0): preflight flags BLOCK_APP_REVERT; on-chain proof shows quota burned & sponsor pays gas",
+      "report": {
+        "verdict": "BLOCK_APP_REVERT",
+        "safeToBroadcast": false,
+        "sender": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerKind": "CONTRACT",
+        "intrinsicGas": "21192",
+        "estimatedSponsoredGas": null,
+        "recommendedGasLimit": null,
+        "baseFeePerGas": "1000000000",
+        "vault": {
+          "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+          "lockedBalanceWei": "409999863002000000000",
+          "maxGasPriceWei": "20000000000",
+          "withdrawPendingWei": "0",
+          "withdrawReadyBlock": "0",
+          "registryPaused": false
+        },
+        "willPayApproved": true,
+        "policyDecision": {
+          "decisionCode": 0,
+          "decisionLabel": "Approved",
+          "reserveWei": "1200000000000000",
+          "remainingWei": "20000000000000000"
+        },
+        "bodyReverts": true,
+        "checks": [
+          {
+            "name": "static_payload",
+            "status": "PASS",
+            "detail": "All 14-field bounds, non-zero payer, and fee ordering constraints are valid."
+          },
+          {
+            "name": "intrinsic_gas",
+            "status": "PASS",
+            "detail": "gasLimit (120000) covers intrinsicGas (21192)."
+          },
+          {
+            "name": "base_fee",
+            "status": "PASS",
+            "detail": "maxFeePerGas (10000000000) >= baseFeePerGas (1000000000)."
+          },
+          {
+            "name": "sender_activation",
+            "status": "PASS",
+            "detail": "Sender activated (nonce=2, balance=19951017000000000 wei)."
+          },
+          {
+            "name": "sender_nonce",
+            "status": "PASS",
+            "detail": "tx.nonce (2) matches on-chain nonce."
+          },
+          {
+            "name": "sender_value_balance",
+            "status": "PASS",
+            "detail": "Sender ordinary balance (19951017000000000 wei) covers tx.value (0 wei)."
+          },
+          {
+            "name": "sponsor_vault",
+            "status": "PASS",
+            "detail": "SponsorRegistry vault active: locked=409999863002000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+          },
+          {
+            "name": "will_pay_simulation",
+            "status": "PASS",
+            "detail": "willPay returned canonical true (decision=Approved, reserveWei=1200000000000000, remainingWei=20000000000000000)."
+          },
+          {
+            "name": "body_simulation",
+            "status": "FAIL",
+            "detail": "Application-level revert detected BEFORE broadcast (RPC Request failed.\n\nURL: https://atlantic.dplabs-internal.com\nRequest body: {\"method\":\"eth_call\",\"params\":[{\"from\":\"0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45\",\"to\":\"0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983\",\"data\":\"0xa444f5e90000000000000000000000000000000000000000000000000000000000000000\",\"value\":\"0x0\"},\"latest\"]}\n\nDetails: execution reverted: \nVersion: viem@2.58.10). Sending this 0x53 tx after willPay approval would STILL burn sponsor quota and charge the sponsor vault."
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "CTRL-B-Clean-Success",
+      "description": "Account B control transaction: clean sponsored ReferenceApp.run(1) with tight +20% gas sizing",
+      "report": {
+        "verdict": "ALLOW",
+        "safeToBroadcast": true,
+        "sender": "0x436D32E67d9C83EE46cb08b14e85d0802D4Fc933",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerKind": "CONTRACT",
+        "intrinsicGas": "21204",
+        "estimatedSponsoredGas": "41152",
+        "recommendedGasLimit": "49383",
+        "baseFeePerGas": "1000000000",
+        "vault": {
+          "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+          "lockedBalanceWei": "409999828769000000000",
+          "maxGasPriceWei": "20000000000",
+          "withdrawPendingWei": "0",
+          "withdrawReadyBlock": "0",
+          "registryPaused": false
+        },
+        "willPayApproved": true,
+        "policyDecision": {
+          "decisionCode": 0,
+          "decisionLabel": "Approved",
+          "reserveWei": "550000000000000",
+          "remainingWei": "10000000000000000"
+        },
+        "bodyReverts": false,
+        "checks": [
+          {
+            "name": "static_payload",
+            "status": "PASS",
+            "detail": "All 14-field bounds, non-zero payer, and fee ordering constraints are valid."
+          },
+          {
+            "name": "intrinsic_gas",
+            "status": "PASS",
+            "detail": "gasLimit (55000) covers intrinsicGas (21204)."
+          },
+          {
+            "name": "base_fee",
+            "status": "PASS",
+            "detail": "maxFeePerGas (10000000000) >= baseFeePerGas (1000000000)."
+          },
+          {
+            "name": "sender_activation",
+            "status": "PASS",
+            "detail": "Sender activated (nonce=1, balance=19979000000000000 wei)."
+          },
+          {
+            "name": "sender_nonce",
+            "status": "PASS",
+            "detail": "tx.nonce (1) matches on-chain nonce."
+          },
+          {
+            "name": "sender_value_balance",
+            "status": "PASS",
+            "detail": "Sender ordinary balance (19979000000000000 wei) covers tx.value (0 wei)."
+          },
+          {
+            "name": "sponsor_vault",
+            "status": "PASS",
+            "detail": "SponsorRegistry vault active: locked=409999828769000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+          },
+          {
+            "name": "will_pay_simulation",
+            "status": "PASS",
+            "detail": "willPay returned canonical true (decision=Approved, reserveWei=550000000000000, remainingWei=10000000000000000)."
+          },
+          {
+            "name": "body_simulation",
+            "status": "PASS",
+            "detail": "Target call succeeded in preflight simulation (no application-level revert)."
+          },
+          {
+            "name": "gas_sizing",
+            "status": "PASS",
+            "detail": "gasLimit (55000) is well-sized (sponsored estimate=41152, recommended=49383)."
+          }
+        ]
+      }
+    }
+  ],
+  "onChainRecords": [
+    {
+      "label": "B1a-C-Spoof-Identity",
+      "txHash": "0xa546f74f7f840e9e5dc54d1c9186495cf60428e978cb2b555eb36273934fb5ee",
+      "txType": "0x53",
+      "isSponsored": true,
+      "blockNumber": "34260320",
+      "transactionIndex": 0,
+      "status": "reverted",
+      "outcome": "SPONSOR_DECLINED_ONCHAIN",
+      "sender": "0x149B3f4b5F15DD1423E262b3AF2eE12bD677e788",
+      "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "valueWei": "0",
+      "gasUsed": "28968",
+      "effectiveGasPriceWei": "1000000000",
+      "baseFeePerGasWei": "1000000000",
+      "totalFeeWei": "28968000000000",
+      "priorityTipWei": "0",
+      "baseFeeBurnedWei": "28968000000000",
+      "attributedFeePayer": "sender_balance",
+      "quotaReservedEvent": null,
+      "senderBalanceDeltaWei": "28968000000000",
+      "expectedSenderDeltaWei": "28968000000000",
+      "sponsorBudgetBeforeWei": "0",
+      "sponsorBudgetAfterWei": "0",
+      "sponsorBudgetDeltaWei": "0",
+      "attributionVerified": true,
+      "notes": "Sponsor willPay declined on Atlantic v0.19.0: tx included with status=0x0, willPay frame rolled back (quota untouched), and sender paid gas."
+    },
+    {
+      "label": "B1b-A-Wrong-Selector",
+      "txHash": "0x66e8e93b481352c35e26e86b7e8635c2cd9d0cf4931eb15169e27136787b2b5a",
+      "txType": "0x53",
+      "isSponsored": true,
+      "blockNumber": "34260327",
+      "transactionIndex": 0,
+      "status": "reverted",
+      "outcome": "SPONSOR_DECLINED_ONCHAIN",
+      "sender": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+      "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "valueWei": "0",
+      "gasUsed": "27983",
+      "effectiveGasPriceWei": "1000000000",
+      "baseFeePerGasWei": "1000000000",
+      "totalFeeWei": "27983000000000",
+      "priorityTipWei": "0",
+      "baseFeeBurnedWei": "27983000000000",
+      "attributedFeePayer": "sender_balance",
+      "quotaReservedEvent": null,
+      "senderBalanceDeltaWei": "27983000000000",
+      "expectedSenderDeltaWei": "27983000000000",
+      "sponsorBudgetBeforeWei": "20000000000000000",
+      "sponsorBudgetAfterWei": "20000000000000000",
+      "sponsorBudgetDeltaWei": "0",
+      "attributionVerified": true,
+      "notes": "Sponsor willPay declined on Atlantic v0.19.0: tx included with status=0x0, willPay frame rolled back (quota untouched), and sender paid gas."
+    },
+    {
+      "label": "B2-A-Target-Revert",
+      "txHash": "0x89910b0699c4863eccabc13fc52750b32bed6474bed1315108cd6c377d006123",
+      "txType": "0x53",
+      "isSponsored": true,
+      "blockNumber": "34260336",
+      "transactionIndex": 0,
+      "status": "reverted",
+      "outcome": "SPONSORED_TARGET_REVERT",
+      "sender": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+      "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "valueWei": "0",
+      "gasUsed": "34233",
+      "effectiveGasPriceWei": "1000000000",
+      "baseFeePerGasWei": "1000000000",
+      "totalFeeWei": "34233000000000",
+      "priorityTipWei": "0",
+      "baseFeeBurnedWei": "34233000000000",
+      "attributedFeePayer": "sponsor_vault",
+      "quotaReservedEvent": {
+        "reservedWei": "1200000000000000",
+        "remainingWei": "18800000000000000"
+      },
+      "senderBalanceDeltaWei": "0",
+      "expectedSenderDeltaWei": "0",
+      "sponsorBudgetBeforeWei": "20000000000000000",
+      "sponsorBudgetAfterWei": "18800000000000000",
+      "sponsorBudgetDeltaWei": "1200000000000000",
+      "attributionVerified": true,
+      "notes": "Sponsored 0x53 approved by willPay then target reverted: willPay logs & quota reservation persisted; sponsor vault paid gas, sender paid 0 gas."
+    },
+    {
+      "label": "CTRL-B-Clean-Success",
+      "txHash": "0x63e0e71940f0d3e536a262cc591cdb1f5862c871a7c691b80020aa5816cbf215",
+      "txType": "0x53",
+      "isSponsored": true,
+      "blockNumber": "34260342",
+      "transactionIndex": 0,
+      "status": "success",
+      "outcome": "SPONSORED_SUCCESS",
+      "sender": "0x436D32E67d9C83EE46cb08b14e85d0802D4Fc933",
+      "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "valueWei": "0",
+      "gasUsed": "34266",
+      "effectiveGasPriceWei": "1000000000",
+      "baseFeePerGasWei": "1000000000",
+      "totalFeeWei": "34266000000000",
+      "priorityTipWei": "0",
+      "baseFeeBurnedWei": "34266000000000",
+      "attributedFeePayer": "sponsor_vault",
+      "quotaReservedEvent": {
+        "reservedWei": "493830000000000",
+        "remainingWei": "9506170000000000"
+      },
+      "senderBalanceDeltaWei": "0",
+      "expectedSenderDeltaWei": "0",
+      "sponsorBudgetBeforeWei": "10000000000000000",
+      "sponsorBudgetAfterWei": "9506170000000000",
+      "sponsorBudgetDeltaWei": "493830000000000",
+      "attributionVerified": true,
+      "notes": "Sponsored 0x53 succeeded: gas settled from SponsorRegistry vault; sender paid 0 gas."
+    }
+  ]
+}

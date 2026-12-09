@@ -1,0 +1,29 @@
+{
+  "cohort": "cohort_54",
+  "network": "Pharos Atlantic Testnet",
+  "chainId": 688689,
+  "blockNumber": 34254209,
+  "accounts": {
+    "A": {
+      "address": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+      "balanceWei": "19979000000000000",
+      "balancePHRS": "0.019979",
+      "nonce": 1,
+      "hasCode": false
+    },
+    "B": {
+      "address": "0x436D32E67d9C83EE46cb08b14e85d0802D4Fc933",
+      "balanceWei": "19979000000000000",
+      "balancePHRS": "0.019979",
+      "nonce": 1,
+      "hasCode": false
+    },
+    "C": {
+      "address": "0x149B3f4b5F15DD1423E262b3AF2eE12bD677e788",
+      "balanceWei": "19979000000000000",
+      "balancePHRS": "0.019979",
+      "nonce": 1,
+      "hasCode": false
+    }
+  }
+}
