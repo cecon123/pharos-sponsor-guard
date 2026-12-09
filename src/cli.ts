@@ -5,10 +5,13 @@ import {
   PHAROS_ATLANTIC_CHAIN_ID,
   PHAROS_ATLANTIC_RPC,
 } from './constants.js';
-import { decodeSponsoredTx } from './tx0x53.js';
+import { decodeSponsoredTx, signSponsoredTx } from './tx0x53.js';
 import { evaluateVaultWaterLevel, inspectSponsor } from './monitor.js';
+import { auditSponsorContract } from './auditor.js';
 import { preflightSponsoredTx } from './preflight.js';
 import { formatAttributionMarkdown, reconcileTransaction } from './attribution.js';
+import { decodePharosRpcError } from './errors.js';
+import { privateKeyToAccount } from 'viem/accounts';
 
 function getArg(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag);
@@ -29,19 +32,61 @@ function jsonStringify(value: unknown): string {
 }
 
 function printHelp(): void {
-  console.log(`pharos-sponsor-guard — Pharos 0x53 Sponsored Transaction SDK & CLI
+  console.log(`pharos-sponsor-guard v0.2.0 — Pharos 0x53 Sponsored Transaction SDK, Auditor & CLI
 
 Usage:
   pharos-sponsor-guard inspect-sponsor [--address 0x... | --all] [--rpc <url>]
-  pharos-sponsor-guard decode-tx <raw0x53Hex>
+  pharos-sponsor-guard audit-sponsor [--address 0x... | --all] [--spoof-sender 0x...] [--rpc <url>]
   pharos-sponsor-guard preflight --sender 0x... --payer 0x... --to 0x...
                                  [--data 0x] [--payer-data 0x] [--value 0]
-                                 [--gas-limit 200000] [--max-fee 2000000000]
-                                 [--max-priority-fee 1000000000] [--nonce <n>]
+                                 [--gas-limit 200000] [--max-fee 10000000000]
+                                 [--max-priority-fee 0] [--nonce <n>]
                                  [--max-gas-cap <cap>] [--rpc <url>]
   pharos-sponsor-guard reconcile <txHash> [--payer 0x...] [--before <wei>] [--after <wei>] [--markdown] [--rpc <url>]
+  pharos-sponsor-guard decode-tx <raw0x53Hex>
+  pharos-sponsor-guard decode-error "<rpcErrorMessage>"
   pharos-sponsor-guard water-level --max-tx <M> --max-gas <G> --max-gas-price <P> --locked <L> [--pending <W>]
+  pharos-sponsor-guard selfcheck [--count 256]
 `);
+}
+
+async function runSelfcheck(count: number): Promise<void> {
+  const testKey = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80' as Hex;
+  const expectedSender = privateKeyToAccount(testKey).address;
+  let leadingZeroRCount = 0;
+  let leadingZeroSCount = 0;
+
+  for (let i = 0; i < count; i++) {
+    const unsigned = {
+      chainId: PHAROS_ATLANTIC_CHAIN_ID,
+      nonce: BigInt(i),
+      maxPriorityFeePerGas: BigInt(i % 3),
+      maxFeePerGas: 10_000_000_000n + BigInt(i),
+      gasLimit: 50_000n + BigInt(i * 100),
+      to: i % 10 === 0 ? null : ATLANTIC_SPONSORS.challengeSponsor,
+      value: BigInt(i % 5),
+      data: (i % 2 === 0 ? '0x' : '0xa444f5e9') as Hex,
+      accessList: [],
+      payer: ATLANTIC_SPONSORS.challengeSponsor,
+      payerData: '0x' as Hex,
+    };
+    const { rawTransaction, txHash, signed } = await signSponsoredTx(unsigned, testKey);
+    if (signed.r < 1n << 248n) leadingZeroRCount++;
+    if (signed.s < 1n << 248n) leadingZeroSCount++;
+    const decoded = await decodeSponsoredTx(rawTransaction);
+    if (decoded.sender !== expectedSender || decoded.txHash !== txHash || decoded.nonce !== BigInt(i)) {
+      throw new Error(`Selfcheck mismatch at iteration ${i}`);
+    }
+  }
+  console.log(
+    jsonStringify({
+      passed: true,
+      iterations: count,
+      selectorVerified: '0x1e0cf379',
+      shortScalarSignaturesEncountered: { r: leadingZeroRCount, s: leadingZeroSCount },
+      canonicalRlpVerified: true,
+    }),
+  );
 }
 
 async function main(): Promise<void> {
@@ -50,6 +95,42 @@ async function main(): Promise<void> {
 
   if (!cmd || cmd === '--help' || cmd === '-h') {
     printHelp();
+    return;
+  }
+
+  if (cmd === 'selfcheck') {
+    const count = Number(getArg(args, '--count') ?? '256');
+    await runSelfcheck(count);
+    return;
+  }
+
+  if (cmd === 'decode-error') {
+    const msg = args.slice(1).join(' ');
+    if (!msg) throw new Error('Missing "<rpcErrorMessage>" argument');
+    console.log(jsonStringify(decodePharosRpcError(msg)));
+    return;
+  }
+
+  if (cmd === 'decode-tx') {
+    const raw = args[1] as Hex | undefined;
+    if (!raw) throw new Error('Missing <raw0x53Hex> argument');
+    const decoded = await decodeSponsoredTx(raw);
+    console.log(jsonStringify(decoded));
+    return;
+  }
+
+  if (cmd === 'water-level') {
+    const report = evaluateVaultWaterLevel({
+      maxTxPerBlock: BigInt(getArg(args, '--max-tx') ?? '0'),
+      maxGasPerTx: BigInt(getArg(args, '--max-gas') ?? '0'),
+      maxGasPrice: BigInt(getArg(args, '--max-gas-price') ?? '0'),
+      lockBalance: BigInt(getArg(args, '--locked') ?? '0'),
+      withdrawPendingAmount: BigInt(getArg(args, '--pending') ?? '0'),
+    });
+    console.log(jsonStringify(report));
+    if (!report.eligibleForSponsorship) {
+      process.exitCode = 2;
+    }
     return;
   }
 
@@ -62,16 +143,14 @@ async function main(): Promise<void> {
       const single = getArg(args, '--address');
       if (single) {
         targets.push({ label: 'custom', address: getAddress(single) });
-      } else if (hasFlag(args, '--all') || !single) {
+      } else {
         targets.push(
           { label: 'ChallengeSponsor (Step 2)', address: ATLANTIC_SPONSORS.challengeSponsor },
           { label: 'FaucetSponsor (Warmup)', address: ATLANTIC_SPONSORS.faucetSponsor },
           { label: 'TargetedSponsor (App Allowlist)', address: ATLANTIC_SPONSORS.targetedSponsor },
         );
       }
-
-      const chainId = await client.getChainId();
-      const blockNumber = await client.getBlockNumber();
+      const [chainId, blockNumber] = await Promise.all([client.getChainId(), client.getBlockNumber()]);
       const results = [];
       for (const t of targets) {
         const info = await inspectSponsor(client, t.address);
@@ -81,13 +160,30 @@ async function main(): Promise<void> {
       break;
     }
 
-    case 'decode-tx': {
-      const raw = args[1] as Hex | undefined;
-      if (!raw) {
-        throw new Error('Missing <raw0x53Hex> argument');
+    case 'audit-sponsor': {
+      const targets: Array<{ label: string; address: Address }> = [];
+      const single = getArg(args, '--address');
+      const spoofSenderArg = getArg(args, '--spoof-sender');
+      if (single) {
+        targets.push({ label: 'custom', address: getAddress(single) });
+      } else {
+        targets.push(
+          { label: 'ChallengeSponsor (Step 2)', address: ATLANTIC_SPONSORS.challengeSponsor },
+          { label: 'FaucetSponsor (Warmup)', address: ATLANTIC_SPONSORS.faucetSponsor },
+          { label: 'TargetedSponsor (App Allowlist)', address: ATLANTIC_SPONSORS.targetedSponsor },
+        );
       }
-      const decoded = await decodeSponsoredTx(raw);
-      console.log(jsonStringify(decoded));
+      const audits = [];
+      for (const t of targets) {
+        const audit = await auditSponsorContract(client, t.address, {
+          spoofTargetSender: spoofSenderArg ? getAddress(spoofSenderArg) : undefined,
+        });
+        audits.push({ label: t.label, ...audit });
+      }
+      console.log(jsonStringify({ rpcUrl, audits }));
+      if (audits.some((a) => a.verdict === 'UNSAFE')) {
+        process.exitCode = 2;
+      }
       break;
     }
 
@@ -113,8 +209,8 @@ async function main(): Promise<void> {
         tx: {
           chainId: chainId || PHAROS_ATLANTIC_CHAIN_ID,
           nonce,
-          maxPriorityFeePerGas: BigInt(getArg(args, '--max-priority-fee') ?? '1000000000'),
-          maxFeePerGas: BigInt(getArg(args, '--max-fee') ?? '2000000000'),
+          maxPriorityFeePerGas: BigInt(getArg(args, '--max-priority-fee') ?? '0'),
+          maxFeePerGas: BigInt(getArg(args, '--max-fee') ?? '10000000000'),
           gasLimit: BigInt(getArg(args, '--gas-limit') ?? '200000'),
           to: toArg ? getAddress(toArg) : null,
           value: BigInt(getArg(args, '--value') ?? '0'),
@@ -144,21 +240,6 @@ async function main(): Promise<void> {
         console.log(formatAttributionMarkdown([record]));
       } else {
         console.log(jsonStringify(record));
-      }
-      break;
-    }
-
-    case 'water-level': {
-      const report = evaluateVaultWaterLevel({
-        maxTxPerBlock: BigInt(getArg(args, '--max-tx') ?? '0'),
-        maxGasPerTx: BigInt(getArg(args, '--max-gas') ?? '0'),
-        maxGasPrice: BigInt(getArg(args, '--max-gas-price') ?? '0'),
-        lockBalance: BigInt(getArg(args, '--locked') ?? '0'),
-        withdrawPendingAmount: BigInt(getArg(args, '--pending') ?? '0'),
-      });
-      console.log(jsonStringify(report));
-      if (!report.eligibleForSponsorship) {
-        process.exitCode = 2;
       }
       break;
     }

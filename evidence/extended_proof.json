@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-09T15:41:03.687Z",
+  "preInclusionProof": {
+    "caseId": "B3-A-PreInclusion-GasPriceCap",
+    "preflightVerdict": "BLOCK_VAULT_UNHEALTHY",
+    "broadcast": true,
+    "rpcRejection": {
+      "code": "TX_SPONSOR_GASPRICE_TOO_HIGH",
+      "numericCode": 160,
+      "category": "PRE_INCLUSION_PROTOCOL_ERROR",
+      "isSponsorPolicyDecision": false,
+      "consumesNonce": false,
+      "chargesGas": false,
+      "summary": "Transaction maxFeePerGas exceeds the payer's SponsorRegistry maxGasPriceOf(payer) cap.",
+      "remediation": "Lower tx.maxFeePerGas to <= maxGasPriceOf(payer) (check via `inspect-sponsor`), or raise payer cap + locked balance.",
+      "rawMessage": "errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH | JSON is not a valid request object. | JSON is not a valid request object.\n\nURL: https://atlantic.dplabs-internal.com\nRequest body: {\"method\":\"eth_sendRawTransaction\",\"params\":[\"0x53f8a4830a823103808505d21dba0082d6d8948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000001c094fa219f1493d5ee63cebc266327e40f0a299d431b8001a05fc1a1e7deb59f93f16a4de0923caa0e89d5c31afbe6004257075ceac4d3ca20a0539e07e5911ee4bbb7d4eadc21c41e968798109a6182971f4e6ce22124b96f8b\"]}\n\nDetails: errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH\nVersion: viem@2.58.10 | errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH | RPC Request failed.\n\nURL: https://atlantic.dplabs-internal.com\nRequest body: {\"method\":\"eth_sendRawTransaction\",\"params\":[\"0x53f8a4830a823103808505d21dba0082d6d8948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000001c094fa219f1493d5ee63cebc266327e40f0a299d431b8001a05fc1a1e7deb59f93f16a4de0923caa0e89d5c31afbe6004257075ceac4d3ca20a0539e07e5911ee4bbb7d4eadc21c41e968798109a6182971f4e6ce22124b96f8b\"]}\n\nDetails: errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH\nVersion: viem@2.58.10"
+    },
+    "nonceUnchanged": true,
+    "balanceUnchanged": true,
+    "budgetUnchanged": true
+  },
+  "directSelfPaidWillPay": {
+    "label": "B2b-A-Direct-SelfPaid-WillPay",
+    "txHash": "0x479aa2bc6efa02ee4e7e1c0e834deb100a9a9fe7bfb780d3ae624d28dbe73222",
+    "txType": "0x2",
+    "isSponsored": false,
+    "blockNumber": "34261111",
+    "transactionIndex": 0,
+    "status": "success",
+    "outcome": "SELF_PAID_SUCCESS",
+    "sender": "0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45",
+    "payer": null,
+    "to": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "valueWei": "0",
+    "gasLimit": "100000",
+    "gasUsed": "29950",
+    "effectiveGasPriceWei": "1000000000",
+    "baseFeePerGasWei": "1000000000",
+    "totalFeeWei": "29950000000000",
+    "priorityTipWei": "0",
+    "baseFeeBurnedWei": "29950000000000",
+    "attributedFeePayer": "sender_balance",
+    "sponsorLogs": [],
+    "quotaReservedEvent": null,
+    "senderBalanceDeltaWei": "29950000000000",
+    "expectedSenderDeltaWei": "29950000000000",
+    "sponsorBudgetBeforeWei": "18800000000000000",
+    "sponsorBudgetAfterWei": "18800000000000000",
+    "sponsorBudgetDeltaWei": "0",
+    "attributionVerified": true,
+    "notes": "Self-paid transaction succeeded: gas deducted directly from sender ordinary balance."
+  },
+  "sponsorAuditsSummary": [
+    {
+      "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "implementationAddress": null,
+      "verdict": "SAFE",
+      "nonDeterministicOpcodesFound": [],
+      "senderSpoofProbePassed": true,
+      "lockedBalanceWei": "409999657505000000000",
+      "maxGasPriceWei": "20000000000"
+    },
+    {
+      "address": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+      "implementationAddress": "0x26851C8d750ba93156cdE8C84c5Aabe46E45f585",
+      "verdict": "CAUTION",
+      "nonDeterministicOpcodesFound": [
+        "TIMESTAMP"
+      ],
+      "senderSpoofProbePassed": true,
+      "lockedBalanceWei": "999985186109000000000",
+      "maxGasPriceWei": "20000000000"
+    },
+    {
+      "address": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66",
+      "implementationAddress": "0x1c3EEFb9EE179C385995600A75C0c33eD50FFdc7",
+      "verdict": "SAFE",
+      "nonDeterministicOpcodesFound": [],
+      "senderSpoofProbePassed": true,
+      "lockedBalanceWei": "999999963950000000000",
+      "maxGasPriceWei": "20000000000"
+    }
+  ]
+}

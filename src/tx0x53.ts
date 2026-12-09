@@ -16,8 +16,6 @@ import {
   type Address,
   type Hex,
 } from 'viem';
-
-type RlpInput = Hex | readonly RlpInput[];
 import { sign } from 'viem/accounts';
 import {
   MAX_UINT256,
@@ -28,6 +26,8 @@ import {
   SPONSORED_TX_TYPE_HEX,
   ZERO_ADDRESS,
 } from './constants.js';
+
+type RlpInput = Hex | readonly RlpInput[];
 
 export interface AccessListEntry {
   address: Address;
@@ -61,6 +61,13 @@ export interface DecodedSponsoredTx extends SponsoredTxSigned {
   sender: Address;
 }
 
+/**
+ * EOA payer authorization parameters.
+ * - Atlantic v0.19.0 (`v0.19`, default) hashes 9 fields including `to`, `value`, `data`.
+ * - Draft EIP (`eip-draft`) hashes 6 fields excluding `to`, `value`, `data`.
+ */
+export type PayerDigestMode = 'v0.19' | 'eip-draft';
+
 export interface PayerAuthParams {
   chainId: bigint;
   sender: Address;
@@ -68,9 +75,15 @@ export interface PayerAuthParams {
   maxPriorityFeePerGas: bigint;
   maxFeePerGas: bigint;
   gasLimit: bigint;
+  /** Required in Atlantic v0.19.0 mode (null for contract creation). */
+  to?: Address | null;
+  /** Required in Atlantic v0.19.0 mode (defaults to 0n). */
+  value?: bigint;
+  /** Required in Atlantic v0.19.0 mode (defaults to '0x'). */
+  data?: Hex;
 }
 
-/** Canonical RLP scalar encoding for non-negative bigints (0n -> '0x'). */
+/** Canonical minimal RLP scalar encoding for non-negative bigints (0n -> '0x', no leading zeros). */
 function encodeRlpUint(value: bigint, max: bigint, label: string): Hex {
   if (value < 0n || value > max) {
     throw new RangeError(`${label} out of bounds: ${value.toString()}`);
@@ -81,7 +94,6 @@ function encodeRlpUint(value: bigint, max: bigint, label: string): Hex {
 
 function decodeRlpUint(raw: Hex, max: bigint, label: string): bigint {
   if (raw === '0x') return 0n;
-  // Reject non-canonical leading zero bytes
   if (raw.length > 4 && raw.startsWith('0x00')) {
     throw new Error(`${label} has non-canonical leading zero byte`);
   }
@@ -207,11 +219,16 @@ export function computeSenderDigest(tx: SponsoredTxUnsigned): Hex {
 }
 
 /**
- * Computes EOA payer_digest = keccak256(0x53 || 0x00 || rlp([
- *   chain_id, sender, nonce, max_priority_fee_per_gas, max_fee_per_gas, gas_limit
- * ]))
+ * Computes EOA payer_digest:
+ * - mode='v0.19' (default, Atlantic Testnet v0.19.0):
+ *     keccak256(0x53 || 0x00 || rlp([chain_id, sender, nonce, max_priority, max_fee, gas_limit, to, value, data]))
+ * - mode='eip-draft' (Pharos proposal draft vector):
+ *     keccak256(0x53 || 0x00 || rlp([chain_id, sender, nonce, max_priority, max_fee, gas_limit]))
  */
-export function computePayerDigest(params: PayerAuthParams): Hex {
+export function computePayerDigest(
+  params: PayerAuthParams,
+  mode: PayerDigestMode = 'v0.19',
+): Hex {
   if (!isAddress(params.sender) || size(params.sender) !== 20) {
     throw new Error(`Invalid sender address: ${params.sender}`);
   }
@@ -223,17 +240,32 @@ export function computePayerDigest(params: PayerAuthParams): Hex {
     encodeRlpUint(params.maxFeePerGas, MAX_UINT64, 'maxFeePerGas'),
     encodeRlpUint(params.gasLimit, MAX_UINT64, 'gasLimit'),
   ];
+  if (mode === 'v0.19') {
+    const to = params.to ?? null;
+    if (to !== null && (!isAddress(to) || size(to) !== 20)) {
+      throw new Error(`Invalid 'to' address in EOA payer digest: ${to}`);
+    }
+    const value = params.value ?? 0n;
+    const data = params.data ?? ('0x' as Hex);
+    if (!isHex(data)) throw new Error('Invalid data hex in EOA payer digest');
+    fields.push(
+      to ? (getAddress(to).toLowerCase() as Hex) : '0x',
+      encodeRlpUint(value, MAX_UINT256, 'value'),
+      data,
+    );
+  }
   return keccak256(concatHex([SPONSORED_TX_TYPE_HEX, PAYER_AUTHORIZATION_MAGIC_HEX, toRlp(fields)]));
 }
 
 /**
- * Signs an EOA payer authorization, returning 65-byte payer_data = r || s || y_parity.
+ * Signs an EOA payer authorization, returning fixed 65-byte payer_data = r || s || y_parity.
  */
 export async function signEoaPayerAuthorization(
   params: PayerAuthParams,
   payerPrivateKey: Hex,
+  mode: PayerDigestMode = 'v0.19',
 ): Promise<Hex> {
-  const digest = computePayerDigest(params);
+  const digest = computePayerDigest(params, mode);
   const sig = await sign({ hash: digest, privateKey: payerPrivateKey });
   const r = hexToBigInt(sig.r);
   const s = hexToBigInt(sig.s);
@@ -249,9 +281,15 @@ export async function signEoaPayerAuthorization(
 /**
  * Recovers the EOA payer address from a 65-byte payer_data (r || s || y_parity).
  */
-export async function recoverEoaPayer(params: PayerAuthParams, payerData: Hex): Promise<Address> {
+export async function recoverEoaPayer(
+  params: PayerAuthParams,
+  payerData: Hex,
+  mode: PayerDigestMode = 'v0.19',
+): Promise<Address> {
   if (!isHex(payerData) || size(payerData) !== 65) {
-    throw new Error(`EOA payer_data must be exactly 65 bytes, got ${isHex(payerData) ? size(payerData) : 'invalid'}`);
+    throw new Error(
+      `EOA payer_data must be exactly 65 bytes, got ${isHex(payerData) ? size(payerData) : 'invalid'}`,
+    );
   }
   const rHex = sliceHex(payerData, 0, 32);
   const sHex = sliceHex(payerData, 32, 64);
@@ -262,7 +300,7 @@ export async function recoverEoaPayer(params: PayerAuthParams, payerData: Hex): 
   const r = hexToBigInt(rHex);
   const s = hexToBigInt(sHex);
   assertValidEcdsaSignature(Number(yByte), r, s, 'EOA payer');
-  const digest = computePayerDigest(params);
+  const digest = computePayerDigest(params, mode);
   const recovered = await recoverAddress({
     hash: digest,
     signature: { r: rHex, s: sHex, yParity: Number(yByte) },
@@ -272,6 +310,7 @@ export async function recoverEoaPayer(params: PayerAuthParams, payerData: Hex): 
 
 /**
  * Serializes a signed 14-field Pharos 0x53 sponsored transaction envelope.
+ * Strips leading zeros from r/s/yParity per canonical RLP scalar rules (preventing TX_DECODE_FAILED).
  */
 export function serializeSponsoredTx(tx: SponsoredTxSigned): Hex {
   assertValidUnsignedTx(tx);
@@ -427,7 +466,9 @@ export async function decodeSponsoredTx(raw: Hex): Promise<DecodedSponsoredTx> {
 /**
  * Computes intrinsic gas for a 0x53 sponsored tx (includes payerData at calldata byte rates).
  */
-export function computeIntrinsicGas(tx: Pick<SponsoredTxUnsigned, 'to' | 'data' | 'payerData' | 'accessList'>): bigint {
+export function computeIntrinsicGas(
+  tx: Pick<SponsoredTxUnsigned, 'to' | 'data' | 'payerData' | 'accessList'>,
+): bigint {
   let gas = tx.to === null ? 53000n : 21000n;
   for (const hex of [tx.data, tx.payerData]) {
     const bytes = hexToBytes(hex);

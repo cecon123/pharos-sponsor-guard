@@ -1,7 +1,7 @@
 {
   "name": "pharos-sponsor-guard",
-  "version": "0.1.0",
-  "description": "Reusable TypeScript SDK & CLI for Pharos native 0x53 sponsored transactions: codec/signer, preflight guard, sponsor monitor, and fee-attribution reconciler.",
+  "version": "0.2.0",
+  "description": "Reusable TypeScript SDK, third-party sponsor bytecode auditor, preflight guard, and fee-attribution reconciler for Pharos native 0x53 sponsored transactions.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -12,8 +12,11 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
+    "selfcheck": "tsx src/cli.ts selfcheck --count 256",
+    "security:scan": "tsx scripts/secret-scan.ts",
     "cli": "tsx src/cli.ts",
     "inspect:testnet": "tsx src/cli.ts inspect-sponsor --all",
+    "audit:testnet": "tsx src/cli.ts audit-sponsor --all",
     "verify:boundaries": "tsx scripts/verify-boundaries.ts"
   },
   "dependencies": {

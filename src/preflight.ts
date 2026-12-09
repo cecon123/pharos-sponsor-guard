@@ -299,8 +299,12 @@ export async function preflightSponsoredTx(
           maxPriorityFeePerGas: tx.maxPriorityFeePerGas,
           maxFeePerGas: tx.maxFeePerGas,
           gasLimit: tx.gasLimit,
+          to: tx.to,
+          value: tx.value,
+          data: tx.data,
         },
         tx.payerData,
+        'v0.19',
       );
       if (recovered === getAddress(tx.payer)) {
         willPayApproved = true;

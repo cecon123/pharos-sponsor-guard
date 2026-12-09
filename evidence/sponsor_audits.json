@@ -1,0 +1,235 @@
+[
+  {
+    "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "implementationAddress": null,
+    "verdict": "SAFE",
+    "bytecode": {
+      "codeBytes": 6483,
+      "executableBytes": 6430,
+      "hasWillPaySelector": true,
+      "opcodeCounts": {
+        "BLOCKHASH": 0,
+        "COINBASE": 0,
+        "TIMESTAMP": 0,
+        "NUMBER": 0,
+        "PREVRANDAO": 0,
+        "SSTORE": 11,
+        "CALL": 4,
+        "CALLCODE": 0,
+        "DELEGATECALL": 0,
+        "STATICCALL": 5,
+        "SELFDESTRUCT": 0
+      },
+      "nonDeterministicOpcodesFound": [],
+      "hasSelfDestruct": false,
+      "isLikelyStateful": true
+    },
+    "senderSpoofProbePassed": true,
+    "vault": {
+      "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "lockedBalanceWei": "409999657505000000000",
+      "maxGasPriceWei": "20000000000",
+      "withdrawPendingWei": "0",
+      "withdrawReadyBlock": "0",
+      "registryPaused": false
+    },
+    "findings": [
+      {
+        "id": "willpay_selector",
+        "severity": "PASS",
+        "title": "Implements ISponsor.willPay(PaymentContext)",
+        "detail": "Selector 0x1e0cf379 found in bytecode dispatcher."
+      },
+      {
+        "id": "selfdestruct",
+        "severity": "PASS",
+        "title": "No SELFDESTRUCT opcode",
+        "detail": "Runtime bytecode contains 0 SELFDESTRUCT instructions."
+      },
+      {
+        "id": "nondeterministic_opcodes",
+        "severity": "PASS",
+        "title": "Deterministic bytecode (no block-env opcodes)",
+        "detail": "No TIMESTAMP, NUMBER, BLOCKHASH, COINBASE, or PREVRANDAO opcodes detected."
+      },
+      {
+        "id": "parallelism_check",
+        "severity": "INFO",
+        "title": "Stateful contract (11 SSTORE ops)",
+        "detail": "Verify willPay() writes ONLY to per-sender mapping slots (never global counters) to avoid serializing Pharos parallel execution."
+      },
+      {
+        "id": "sender_spoof_probe",
+        "severity": "PASS",
+        "title": "Enforces ctx.sender == msg.sender",
+        "detail": "Active eth_call spoof probe (from=0x000000000000000000000000000000000000bEeF, ctx.sender=0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45) was cleanly declined (0x0000000000000000000000000000000000000000000000000000000000000000)."
+      },
+      {
+        "id": "vault_status",
+        "severity": "PASS",
+        "title": "SponsorRegistry vault funded & active",
+        "detail": "locked=409999657505000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+      }
+    ]
+  },
+  {
+    "address": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+    "implementationAddress": "0x26851C8d750ba93156cdE8C84c5Aabe46E45f585",
+    "verdict": "CAUTION",
+    "bytecode": {
+      "codeBytes": 13952,
+      "executableBytes": 13899,
+      "hasWillPaySelector": true,
+      "opcodeCounts": {
+        "BLOCKHASH": 0,
+        "COINBASE": 0,
+        "TIMESTAMP": 3,
+        "NUMBER": 0,
+        "PREVRANDAO": 0,
+        "SSTORE": 10,
+        "CALL": 6,
+        "CALLCODE": 0,
+        "DELEGATECALL": 1,
+        "STATICCALL": 4,
+        "SELFDESTRUCT": 0
+      },
+      "nonDeterministicOpcodesFound": [
+        "TIMESTAMP"
+      ],
+      "hasSelfDestruct": false,
+      "isLikelyStateful": true
+    },
+    "senderSpoofProbePassed": true,
+    "vault": {
+      "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "lockedBalanceWei": "999985186109000000000",
+      "maxGasPriceWei": "20000000000",
+      "withdrawPendingWei": "0",
+      "withdrawReadyBlock": "0",
+      "registryPaused": false
+    },
+    "findings": [
+      {
+        "id": "proxy_resolved",
+        "severity": "INFO",
+        "title": "EIP-1967 Upgradeable Proxy Detected",
+        "detail": "Audited implementation bytecode at 0x26851C8d750ba93156cdE8C84c5Aabe46E45f585 (13952 bytes). Verify upgrade admin trust before relying on this sponsor."
+      },
+      {
+        "id": "willpay_selector",
+        "severity": "PASS",
+        "title": "Implements ISponsor.willPay(PaymentContext)",
+        "detail": "Selector 0x1e0cf379 found in bytecode dispatcher."
+      },
+      {
+        "id": "selfdestruct",
+        "severity": "PASS",
+        "title": "No SELFDESTRUCT opcode",
+        "detail": "Runtime bytecode contains 0 SELFDESTRUCT instructions."
+      },
+      {
+        "id": "nondeterministic_opcodes",
+        "severity": "WARN",
+        "title": "Block-environment opcodes present in contract bytecode",
+        "detail": "Found TIMESTAMP. Ensure willPay() itself does not read block.timestamp/number/blockhash (period-based faucets may use TIMESTAMP in allowance helpers, which carries node-disagreement risk)."
+      },
+      {
+        "id": "parallelism_check",
+        "severity": "INFO",
+        "title": "Stateful contract (10 SSTORE ops)",
+        "detail": "Verify willPay() writes ONLY to per-sender mapping slots (never global counters) to avoid serializing Pharos parallel execution."
+      },
+      {
+        "id": "sender_spoof_probe",
+        "severity": "PASS",
+        "title": "Enforces ctx.sender == msg.sender",
+        "detail": "Active eth_call spoof probe (from=0x000000000000000000000000000000000000bEeF, ctx.sender=0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45) was cleanly declined (0x0000000000000000000000000000000000000000000000000000000000000000)."
+      },
+      {
+        "id": "vault_status",
+        "severity": "PASS",
+        "title": "SponsorRegistry vault funded & active",
+        "detail": "locked=999985186109000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+      }
+    ]
+  },
+  {
+    "address": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66",
+    "implementationAddress": "0x1c3EEFb9EE179C385995600A75C0c33eD50FFdc7",
+    "verdict": "SAFE",
+    "bytecode": {
+      "codeBytes": 10850,
+      "executableBytes": 10797,
+      "hasWillPaySelector": true,
+      "opcodeCounts": {
+        "BLOCKHASH": 0,
+        "COINBASE": 0,
+        "TIMESTAMP": 0,
+        "NUMBER": 0,
+        "PREVRANDAO": 0,
+        "SSTORE": 6,
+        "CALL": 6,
+        "CALLCODE": 0,
+        "DELEGATECALL": 1,
+        "STATICCALL": 4,
+        "SELFDESTRUCT": 0
+      },
+      "nonDeterministicOpcodesFound": [],
+      "hasSelfDestruct": false,
+      "isLikelyStateful": true
+    },
+    "senderSpoofProbePassed": true,
+    "vault": {
+      "registryAddress": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "lockedBalanceWei": "999999963950000000000",
+      "maxGasPriceWei": "20000000000",
+      "withdrawPendingWei": "0",
+      "withdrawReadyBlock": "0",
+      "registryPaused": false
+    },
+    "findings": [
+      {
+        "id": "proxy_resolved",
+        "severity": "INFO",
+        "title": "EIP-1967 Upgradeable Proxy Detected",
+        "detail": "Audited implementation bytecode at 0x1c3EEFb9EE179C385995600A75C0c33eD50FFdc7 (10850 bytes). Verify upgrade admin trust before relying on this sponsor."
+      },
+      {
+        "id": "willpay_selector",
+        "severity": "PASS",
+        "title": "Implements ISponsor.willPay(PaymentContext)",
+        "detail": "Selector 0x1e0cf379 found in bytecode dispatcher."
+      },
+      {
+        "id": "selfdestruct",
+        "severity": "PASS",
+        "title": "No SELFDESTRUCT opcode",
+        "detail": "Runtime bytecode contains 0 SELFDESTRUCT instructions."
+      },
+      {
+        "id": "nondeterministic_opcodes",
+        "severity": "PASS",
+        "title": "Deterministic bytecode (no block-env opcodes)",
+        "detail": "No TIMESTAMP, NUMBER, BLOCKHASH, COINBASE, or PREVRANDAO opcodes detected."
+      },
+      {
+        "id": "parallelism_check",
+        "severity": "INFO",
+        "title": "Stateful contract (6 SSTORE ops)",
+        "detail": "Verify willPay() writes ONLY to per-sender mapping slots (never global counters) to avoid serializing Pharos parallel execution."
+      },
+      {
+        "id": "sender_spoof_probe",
+        "severity": "PASS",
+        "title": "Enforces ctx.sender == msg.sender",
+        "detail": "Active eth_call spoof probe (from=0x000000000000000000000000000000000000bEeF, ctx.sender=0xe2B8CC0CD200092138a538a3CCaca8D5777BEE45) was cleanly declined (0x0000000000000000000000000000000000000000000000000000000000000000)."
+      },
+      {
+        "id": "vault_status",
+        "severity": "PASS",
+        "title": "SponsorRegistry vault funded & active",
+        "detail": "locked=999999963950000000000 wei, maxGasPrice=20000000000 wei, pendingExit=0."
+      }
+    ]
+  }
+]

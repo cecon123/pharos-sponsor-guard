@@ -12,10 +12,11 @@ import {
   signEoaPayerAuthorization,
   signSponsoredTx,
 } from '../src/tx0x53.js';
-import { ZERO_ADDRESS } from '../src/constants.js';
+import { ATLANTIC_CONTRACTS, ZERO_ADDRESS } from '../src/constants.js';
 
 /**
  * Official test vector from PharosNetwork/pharos-proposal/proposals/sponsored_transaction.md
+ * (6-field draft EIP payer digest + 14-field 0x53 transaction envelope)
  */
 const OFFICIAL_VECTOR = {
   chainId: 1337n,
@@ -57,10 +58,9 @@ test('matches official Pharos 0x53 EIP test vector byte-for-byte', async () => {
   assert.equal(decoded.txHash, OFFICIAL_VECTOR.txHash);
 
   // Round-trip re-serialization must match exact bytes
-  const reEncoded = serializeSponsoredTx(decoded);
-  assert.equal(reEncoded, OFFICIAL_VECTOR.signedTransaction);
+  assert.equal(serializeSponsoredTx(decoded), OFFICIAL_VECTOR.signedTransaction);
 
-  // EOA payer digest and signature recovery must match
+  // Draft EIP 6-field EOA payer digest and signature recovery must match
   const payerParams = {
     chainId: decoded.chainId,
     sender: decoded.sender,
@@ -69,53 +69,84 @@ test('matches official Pharos 0x53 EIP test vector byte-for-byte', async () => {
     maxFeePerGas: decoded.maxFeePerGas,
     gasLimit: decoded.gasLimit,
   };
-  assert.equal(computePayerDigest(payerParams), OFFICIAL_VECTOR.payerDigest);
-  const recoveredPayer = await recoverEoaPayer(payerParams, decoded.payerData);
-  assert.equal(recoveredPayer, OFFICIAL_VECTOR.payer);
+  assert.equal(computePayerDigest(payerParams, 'eip-draft'), OFFICIAL_VECTOR.payerDigest);
+  assert.equal(await recoverEoaPayer(payerParams, decoded.payerData, 'eip-draft'), OFFICIAL_VECTOR.payer);
 });
 
-test('sign & decode round-trip for EOA and contract payers with domain separation', async () => {
+test('Atlantic v0.19.0 9-field EOA payer digest binds to, value, and data', async () => {
   const senderKey = '0x1111111111111111111111111111111111111111111111111111111111111111' as Hex;
   const payerKey = '0x2222222222222222222222222222222222222222222222222222222222222222' as Hex;
   const senderAddr = privateKeyToAccount(senderKey).address;
   const payerAddr = privateKeyToAccount(payerKey).address;
 
-  const payerParams = {
+  const baseParams = {
     chainId: 688689n,
     sender: senderAddr,
     nonce: 3n,
-    maxPriorityFeePerGas: 1_000_000_000n,
-    maxFeePerGas: 2_000_000_000n,
+    maxPriorityFeePerGas: 0n,
+    maxFeePerGas: 10_000_000_000n,
     gasLimit: 120_000n,
-  };
-  const payerData = await signEoaPayerAuthorization(payerParams, payerKey);
-
-  const unsigned = {
-    chainId: 688689n,
-    nonce: 3n,
-    maxPriorityFeePerGas: 1_000_000_000n,
-    maxFeePerGas: 2_000_000_000n,
-    gasLimit: 120_000n,
-    to: getAddress('0x78e4F60a08118F57b63f063bAC296cC38a4adA66'),
+    to: ATLANTIC_CONTRACTS.referenceApp,
     value: 0n,
-    data: '0x12345678' as Hex,
+    data: '0xa444f5e90000000000000000000000000000000000000000000000000000000000000001' as Hex,
+  };
+
+  const payerData = await signEoaPayerAuthorization(baseParams, payerKey, 'v0.19');
+  assert.equal(await recoverEoaPayer(baseParams, payerData, 'v0.19'), payerAddr);
+
+  // Changing `data` MUST change v0.19.0 digest and recover a different address (not payerAddr)
+  const tamperedDigest = computePayerDigest({ ...baseParams, data: '0x12345678' as Hex }, 'v0.19');
+  assert.notEqual(tamperedDigest, computePayerDigest(baseParams, 'v0.19'));
+
+  // Round-trip full signed tx + domain separation
+  const unsigned = {
+    chainId: baseParams.chainId,
+    nonce: baseParams.nonce,
+    maxPriorityFeePerGas: baseParams.maxPriorityFeePerGas,
+    maxFeePerGas: baseParams.maxFeePerGas,
+    gasLimit: baseParams.gasLimit,
+    to: baseParams.to,
+    value: baseParams.value,
+    data: baseParams.data,
     accessList: [],
     payer: payerAddr,
     payerData,
   };
-
   const { rawTransaction, txHash } = await signSponsoredTx(unsigned, senderKey);
   const decoded = await decodeSponsoredTx(rawTransaction);
   assert.equal(decoded.sender, senderAddr);
   assert.equal(decoded.payer, payerAddr);
   assert.equal(decoded.txHash, txHash);
-
-  // Domain separation: sender digest != payer digest
-  assert.notEqual(computeSenderDigest(unsigned), computePayerDigest(payerParams));
-  assert.equal(await recoverEoaPayer(payerParams, payerData), payerAddr);
+  assert.notEqual(computeSenderDigest(unsigned), computePayerDigest(baseParams, 'v0.19'));
 });
 
-test('rejects zero payer, fee inversion, and bad intrinsic gas accounting', () => {
+test('256-iteration fuzz test verifies canonical RLP scalar encoding without leading-zero bugs', async () => {
+  const senderKey = '0x3333333333333333333333333333333333333333333333333333333333333333' as Hex;
+  const expectedSender = privateKeyToAccount(senderKey).address;
+
+  for (let i = 0; i < 256; i++) {
+    const unsigned = {
+      chainId: 688689n,
+      nonce: BigInt(i),
+      maxPriorityFeePerGas: 0n,
+      maxFeePerGas: 10_000_000_000n + BigInt(i),
+      gasLimit: 50_000n + BigInt(i),
+      to: i % 16 === 0 ? null : ATLANTIC_CONTRACTS.referenceApp,
+      value: BigInt(i % 4),
+      data: '0x' as Hex,
+      accessList: [],
+      payer: ATLANTIC_CONTRACTS.challengeSponsor,
+      payerData: '0x' as Hex,
+    };
+    const { rawTransaction, txHash } = await signSponsoredTx(unsigned, senderKey);
+    const decoded = await decodeSponsoredTx(rawTransaction);
+    assert.equal(decoded.sender, expectedSender);
+    assert.equal(decoded.txHash, txHash);
+    assert.equal(serializeSponsoredTx(decoded), rawTransaction);
+  }
+});
+
+test('rejects zero payer, fee inversion, and computes intrinsic gas including payerData', () => {
   assert.throws(
     () =>
       computeSenderDigest({
@@ -124,7 +155,7 @@ test('rejects zero payer, fee inversion, and bad intrinsic gas accounting', () =
         maxPriorityFeePerGas: 1n,
         maxFeePerGas: 10n,
         gasLimit: 50000n,
-        to: getAddress('0x78e4F60a08118F57b63f063bAC296cC38a4adA66'),
+        to: ATLANTIC_CONTRACTS.challengeSponsor,
         value: 0n,
         data: '0x',
         accessList: [],
@@ -142,19 +173,18 @@ test('rejects zero payer, fee inversion, and bad intrinsic gas accounting', () =
         maxPriorityFeePerGas: 20n,
         maxFeePerGas: 10n,
         gasLimit: 50000n,
-        to: getAddress('0x78e4F60a08118F57b63f063bAC296cC38a4adA66'),
+        to: ATLANTIC_CONTRACTS.challengeSponsor,
         value: 0n,
         data: '0x',
         accessList: [],
-        payer: getAddress('0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356'),
+        payer: ATLANTIC_CONTRACTS.challengeSponsor,
         payerData: '0x',
       }),
     /maxFeePerGas/,
   );
 
-  // Intrinsic gas: 21000 base + 1 nonzero byte (16) + 1 zero byte (4) = 21020
   const gas = computeIntrinsicGas({
-    to: getAddress('0x78e4F60a08118F57b63f063bAC296cC38a4adA66'),
+    to: ATLANTIC_CONTRACTS.challengeSponsor,
     data: '0x01',
     payerData: '0x00',
     accessList: [],
