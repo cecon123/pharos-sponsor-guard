@@ -1,12 +1,22 @@
-# pharos-sponsor-guard
+<p align="center">
+  <img src="assets/banner.svg" alt="pharos-sponsor-guard banner" width="100%" />
+</p>
 
-[![CI](https://github.com/cecon123/pharos-sponsor-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/cecon123/pharos-sponsor-guard/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/cecon123/pharos-sponsor-guard/actions/workflows/ci.yml"><img src="https://github.com/cecon123/pharos-sponsor-guard/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Pharos-Atlantic%20v0.19.0-0EA5E9?logo=lighthouse&logoColor=white" alt="Pharos Atlantic v0.19.0" />
+  <img src="https://img.shields.io/badge/Tx%20Type-0x53%20Sponsored-10B981" alt="Tx Type 0x53" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7%20Strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Track%202-Preflight%20%26%20Auditor-8B5CF6" alt="Track 2" />
+</p>
+
+# ⚓ pharos-sponsor-guard
 
 Reusable TypeScript SDK, **Third-Party Sponsor Bytecode Auditor**, **6-Stage Preflight Guard**, and **Fee-Attribution Reconciler** for **Pharos Native Sponsored Transactions (`0x53`)** on **Pharos Atlantic Testnet v0.19.0** — built for **Track 2** of the *Build Gasless on Pharos: Developer Challenge*.
 
 ---
 
-## Why This Exists
+## 🛡️ Why This Exists
 
 Standard EVM toolkits (`viem`, `ethers`) do not natively support Pharos's 14-field `0x53` EIP-2718 envelope or its sponsor-protection semantics. Without pre-broadcast guards and sponsor auditing, builders hit 4 silent pitfalls on Atlantic v0.19.0:
 
@@ -17,7 +27,7 @@ Standard EVM toolkits (`viem`, `ethers`) do not natively support Pharos's 14-fie
 
 ---
 
-## Architecture & 5-Outcome Decision Flow
+## 🧭 Architecture & 5-Outcome Decision Flow
 
 ```mermaid
 flowchart TD
@@ -37,7 +47,7 @@ flowchart TD
 
 ---
 
-## Key Capabilities
+## 🧩 Key Capabilities
 
 | Module | File | What It Does |
 | --- | --- | --- |
@@ -51,7 +61,7 @@ flowchart TD
 
 ---
 
-## Quickstart & Verification
+## 🚀 Quickstart & Verification
 
 ```bash
 npm ci
@@ -88,7 +98,7 @@ npm run cli -- reconcile 0x63e0e71940f0d3e536a262cc591cdb1f5862c871a7c691b80020a
 
 ---
 
-## Independent Boundary Reproduction
+## 🧪 Independent Boundary Reproduction
 
 1. Copy `.env.example` to `.env` and set `PRIVATE_KEY_A`, `PRIVATE_KEY_B`, `PRIVATE_KEY_C` (never commit `.env` or `.secrets/`):
    ```bash
@@ -112,7 +122,7 @@ Full confirmed Atlantic Testnet receipts (5 on-chain transactions + 1 live pre-i
 
 ---
 
-## Drop-In SDK Example
+## 📦 Drop-In SDK Example
 
 ```ts
 import { createPublicClient, encodeFunctionData, http } from 'viem';
@@ -142,7 +152,7 @@ if (!prepared.approved) {
 
 ---
 
-## Atlantic Testnet v0.19.0 Contracts
+## 🌐 Atlantic Testnet v0.19.0 Contracts
 
 | Contract | Address |
 | --- | --- |
