@@ -1,55 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="pharos-sponsor-guard icon">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1221"/>
-      <stop offset="100%" stop-color="#111C34"/>
-    </linearGradient>
-    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#0284C7"/>
-    </linearGradient>
-    <linearGradient id="beam" x1="0" y1="0.5" x2="1" y2="0.5">
-      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beamL" x1="1" y1="0.5" x2="0" y2="0.5">
-      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Rounded dark obsidian tile -->
-  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)" stroke="#1E293B" stroke-width="6"/>
-
-  <!-- Subtle radial aura -->
-  <circle cx="256" cy="210" r="140" fill="#38BDF8" fill-opacity="0.08"/>
-
-  <!-- Outer Shield -->
-  <path d="M256 76 L396 132 V248 C396 338 336 408 256 438 C176 408 116 338 116 248 V132 Z"
-        fill="#0F172A" stroke="url(#shield)" stroke-width="14" stroke-linejoin="round"/>
-
-  <!-- Inner Shield Highlight -->
-  <path d="M256 102 L372 148 V246 C372 322 322 382 256 410 C190 382 140 322 140 246 V148 Z"
-        fill="none" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="3" stroke-linejoin="round"/>
-
-  <!-- Pharos Lighthouse Beams -->
-  <polygon points="256,178 364,148 364,208" fill="url(#beam)" opacity="0.75"/>
-  <polygon points="256,178 148,148 148,208" fill="url(#beamL)" opacity="0.75"/>
-
-  <!-- Lighthouse Tower -->
-  <path d="M236 196 H276 L290 322 H222 Z" fill="#E2E8F0"/>
-  <path d="M234 224 H278 L282 254 H230 Z" fill="#0284C7"/>
-  <path d="M227 284 H285 L289 312 H223 Z" fill="#0284C7"/>
-
-  <!-- Lighthouse Lantern Room & Cap -->
-  <rect x="234" y="162" width="44" height="34" rx="6" fill="#FEF08A" stroke="#F59E0B" stroke-width="4"/>
-  <polygon points="256,130 284,162 228,162" fill="#38BDF8"/>
-  <circle cx="256" cy="179" r="9" fill="#FFFFFF"/>
-
-  <!-- Base Platform -->
-  <rect x="206" y="322" width="100" height="14" rx="7" fill="#38BDF8"/>
-
-  <!-- 0x53 Pill Tag -->
-  <rect x="202" y="352" width="108" height="34" rx="17" fill="#0EA5E9" fill-opacity="0.18" stroke="#38BDF8" stroke-width="2.5"/>
-  <text x="256" y="375" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" fill="#E0F2FE" letter-spacing="1">0x53</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="pharos-sponsor-guard">
+  <rect width="128" height="128" rx="28" fill="#0D1117"/>
+  <path d="M64 22 L98 36 V64 C98 85 83.5 101.5 64 108 C44.5 101.5 30 85 30 64 V36 Z"
+        fill="none" stroke="#F0F6FC" stroke-width="6" stroke-linejoin="miter"/>
+  <!-- Minimal geometric Pharos beacon beam -->
+  <path d="M64 38 L78 88 H50 Z" fill="#F0F6FC"/>
+  <circle cx="64" cy="54" r="5" fill="#0D1117"/>
+  <path d="M40 48 L56 54 L40 60 Z M88 48 L72 54 L88 60 Z" fill="#58A6FF"/>
 </svg>
